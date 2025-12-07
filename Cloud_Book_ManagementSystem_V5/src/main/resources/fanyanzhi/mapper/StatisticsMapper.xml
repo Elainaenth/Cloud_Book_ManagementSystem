@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="fanyanzhi.mapper.StatisticsMapper">
+
+    <!-- 每日借阅统计 -->
+    <select id="getDailyBorrowStats" resultType="fanyanzhi.dto.DailyBorrowStat">
+        SELECT
+            DATE(record_borrowtime) as statDate,
+            COUNT(*) as borrowCount
+        FROM record
+        WHERE record_borrowtime IS NOT NULL
+        <if test="startDate != null and startDate != ''">
+            AND DATE(record_borrowtime) >= #{startDate}
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND DATE(record_borrowtime) &lt;= #{endDate}
+        </if>
+        GROUP BY DATE(record_borrowtime)
+        ORDER BY statDate
+    </select>
+
+    <!-- 标签类型借阅统计 -->
+    <select id="getTagBorrowStats" resultType="fanyanzhi.dto.TagBorrowStat">
+        SELECT
+            t.tag_type as tagType,
+            t.tag_name as tagTypeName,
+            COUNT(DISTINCT bt.book_id) as bookCount,
+            COALESCE(
+                (SELECT COUNT(*)
+                 FROM record r
+                 INNER JOIN book b ON r.record_bookname = b.book_name
+                 INNER JOIN book_tag bt2 ON b.book_id = bt2.book_id
+                 WHERE bt2.tag_id = t.tag_id), 0
+            ) as borrowCount
+        FROM tag t
+        LEFT JOIN book_tag bt ON t.tag_id = bt.tag_id
+        GROUP BY t.tag_id, t.tag_type, t.tag_name
+        ORDER BY borrowCount DESC
+    </select>
+
+    <!-- 用户借阅频次统计 -->
+    <select id="getUserBorrowStats" resultType="fanyanzhi.dto.UserBorrowStat">
+        SELECT
+            u.user_id as userId,
+            u.user_name as userName,
+            COALESCE(
+                (SELECT COUNT(*) FROM record WHERE record_borrower = u.user_name), 0
+            ) as borrowTotal,
+            COALESCE(
+                (SELECT AVG(DATEDIFF(
+                    COALESCE(record_remandtime, CURDATE()),
+                    record_borrowtime
+                )) FROM record WHERE record_borrower = u.user_name AND record_borrowtime IS NOT NULL), 0
+            ) as borrowAvgDays,
+            COALESCE(
+                (SELECT COUNT(*)
+                 FROM book
+                 WHERE book_borrower = u.user_name
+                 AND book_status IN ('1', '2')
+                 AND book_returntime IS NOT NULL
+                 AND book_returntime &lt; CURDATE()), 0
+            ) as overdueCount,
+            COALESCE(
+                (SELECT COUNT(*)
+                 FROM book
+                 WHERE book_borrower = u.user_name
+                 AND book_status IN ('1', '2')), 0
+            ) as currentBorrowed
+        FROM user u
+        WHERE u.user_status = '0'
+        ORDER BY borrowTotal DESC
+    </select>
+
+    <!-- 获取指定用户的借阅统计 -->
+    <select id="getUserBorrowStatByName" resultType="fanyanzhi.dto.UserBorrowStat">
+        SELECT
+            u.user_id as userId,
+            u.user_name as userName,
+            COALESCE(
+                (SELECT COUNT(*) FROM record WHERE record_borrower = u.user_name), 0
+            ) as borrowTotal,
+            COALESCE(
+                (SELECT AVG(DATEDIFF(
+                    COALESCE(record_remandtime, CURDATE()),
+                    record_borrowtime
+                )) FROM record WHERE record_borrower = u.user_name AND record_borrowtime IS NOT NULL), 0
+            ) as borrowAvgDays,
+            COALESCE(
+                (SELECT COUNT(*)
+                 FROM book
+                 WHERE book_borrower = u.user_name
+                 AND book_status IN ('1', '2')
+                 AND book_returntime IS NOT NULL
+                 AND book_returntime &lt; CURDATE()), 0
+            ) as overdueCount,
+            COALESCE(
+                (SELECT COUNT(*)
+                 FROM book
+                 WHERE book_borrower = u.user_name
+                 AND book_status IN ('1', '2')), 0
+            ) as currentBorrowed
+        FROM user u
+        WHERE u.user_name = #{userName}
+    </select>
+
+    <!-- 出版社借阅统计 -->
+    <select id="getPressBorrowStats" resultType="fanyanzhi.dto.PressBorrowStat">
+        SELECT
+            b.book_press as pressName,
+            COUNT(DISTINCT b.book_id) as bookCount,
+            COALESCE(
+                (SELECT COUNT(*)
+                 FROM record r
+                 INNER JOIN book b2 ON r.record_bookname = b2.book_name
+                 WHERE b2.book_press = b.book_press), 0
+            ) as borrowCount
+        FROM book b
+        WHERE b.book_press IS NOT NULL AND b.book_press != ''
+        GROUP BY b.book_press
+        ORDER BY borrowCount DESC
+    </select>
+
+    <!-- 当前逾期图书（未归还且已过预计归还日期） -->
+    <select id="getCurrentOverdueBooks" resultType="fanyanzhi.dto.OverdueBookStat">
+        SELECT
+            b.book_id as bookId,
+            b.book_name as bookName,
+            b.book_isbn as bookIsbn,
+            b.book_borrower as borrower,
+            b.book_borrowtime as borrowTime,
+            b.book_returntime as expectedReturnTime,
+            NULL as actualReturnTime,
+            DATEDIFF(CURDATE(), b.book_returntime) as overdueDays,
+            '未归还' as status
+        FROM book b
+        WHERE b.book_status IN ('1', '2')
+        AND b.book_returntime IS NOT NULL
+        AND b.book_returntime &lt; CURDATE()
+        ORDER BY overdueDays DESC
+    </select>
+
+    <!-- 历史逾期归还记录 -->
+    <select id="getHistoryOverdueRecords" resultType="fanyanzhi.dto.OverdueBookStat">
+        SELECT
+            b.book_id as bookId,
+            r.record_bookname as bookName,
+            r.record_bookisbn as bookIsbn,
+            r.record_borrower as borrower,
+            r.record_borrowtime as borrowTime,
+            b.book_returntime as expectedReturnTime,
+            r.record_remandtime as actualReturnTime,
+            DATEDIFF(r.record_remandtime, b.book_returntime) as overdueDays,
+            '已逾期归还' as status
+        FROM record r
+        INNER JOIN book b ON r.record_bookname = b.book_name
+        WHERE r.record_remandtime IS NOT NULL
+        AND b.book_returntime IS NOT NULL
+        AND r.record_remandtime > b.book_returntime
+        ORDER BY overdueDays DESC
+        LIMIT 100
+    </select>
+
+    <!-- 按星期统计借阅高峰 -->
+    <select id="getBorrowPeakWeekdays" resultType="java.util.Map">
+        SELECT
+            DAYOFWEEK(record_borrowtime) as weekday,
+            CASE DAYOFWEEK(record_borrowtime)
+                WHEN 1 THEN '周日'
+                WHEN 2 THEN '周一'
+                WHEN 3 THEN '周二'
+                WHEN 4 THEN '周三'
+                WHEN 5 THEN '周四'
+                WHEN 6 THEN '周五'
+                WHEN 7 THEN '周六'
+                END as weekdayName,
+            COUNT(*) as count
+        FROM record
+        WHERE record_borrowtime IS NOT NULL
+          AND record_borrowtime != '' GROUP BY
+            DAYOFWEEK(record_borrowtime),
+            CASE DAYOFWEEK(record_borrowtime)  WHEN 1 THEN '周日'
+            WHEN 2 THEN '周一'
+            WHEN 3 THEN '周二'
+            WHEN 4 THEN '周三'
+            WHEN 5 THEN '周四'
+            WHEN 6 THEN '周五'
+            WHEN 7 THEN '周六'
+        END
+        ORDER BY weekday
+    </select>
+
+    <!-- 月度借阅统计 -->
+    <select id="getMonthlyBorrowStats" resultType="java.util.Map">
+        SELECT
+            DATE_FORMAT(record_borrowtime, '%Y-%m') as month,
+            COUNT(*) as count
+        FROM record
+        WHERE record_borrowtime IS NOT NULL
+        <if test="year != null and year != ''">
+            AND YEAR(record_borrowtime) = #{year}
+        </if>
+        GROUP BY DATE_FORMAT(record_borrowtime, '%Y-%m')
+        ORDER BY month
+    </select>
+
+</mapper>

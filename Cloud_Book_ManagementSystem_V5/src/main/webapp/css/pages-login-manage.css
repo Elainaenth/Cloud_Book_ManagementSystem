@@ -1,0 +1,216 @@
+.loginmanage{
+    min-height: 100vh;
+    width: 100%;
+    background: url(../img/manage-bg.png) center center no-repeat;
+    background-size: cover;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 15px;
+}
+
+.loginmanage .manage-title{
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto 20px;
+    font-size: 30px;
+    color: #fff;
+    letter-spacing: 5px;
+    text-align: center;
+    text-shadow: 2px 2px 0 #646464;
+}
+
+.loginform{
+    width: 100%;
+    max-width: 380px;
+    background: rgba(255,255,255,0.96);
+    margin: 0 auto;
+    position: relative;
+    padding: 24px 28px 28px;
+    border-radius: 8px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.18);
+}
+
+img{
+    display:block;
+    margin:0 auto;
+}
+
+.sui-form{
+    margin-top:15px;
+}
+
+.sui-form .input-prepend{
+    margin-bottom:16px;
+    display: flex;
+    align-items: center;
+}
+
+.sui-nav.nav-tabs.tab-wraped>li{
+    width:50%;
+}
+
+.sui-nav.nav-tabs.tab-wraped>li.active>a{
+    padding-top:0;
+    border-top:1px solid #28a3ef;
+}
+
+.sui-nav.nav-tabs.tab-wraped>li>a{
+    padding:0;
+}
+
+.sui-nav.nav-tabs.tab-wraped>li.active h3{
+    color:#28a3ef;
+}
+
+.sui-form .input-prepend .add-on{
+    padding:6px 10px;
+    background-color:#f3f3f3;
+    width:80px;
+    height:37px;
+    line-height:25px;
+    *float:left;
+    color:#555;
+}
+
+.sui-form input[type=text],
+.sui-form input[type=password]{
+    height:37px;
+}
+
+.sui-form input.span2{
+    width:auto;
+    flex:1;
+    *float:left;
+}
+
+.setting{
+    position:relative;
+    margin:0 0 15px;
+}
+
+.setting .forget{
+    position:static;
+}
+
+.btn-danger{
+    background-color:#28a745;
+    padding:10px 0;
+    border-radius:4px;
+    font-size:16px;
+    font-family: "Microsoft Yahei",sans-serif;
+    word-spacing:4px;
+    border:none;
+}
+
+.btn-danger:hover{
+    background-color:#23923b;
+}
+
+.login-tip{
+    margin-top:8px;
+    font-size:12px;
+    color:#888;
+    text-align:right;
+}
+
+.login-error{
+    margin-top:10px;
+    padding:8px 10px;
+    background:#fff3cd;
+    border:1px solid #ffeeba;
+    color:#856404;
+    border-radius:4px;
+    font-size:12px;
+}
+
+.otherlogin{
+    position:relative;
+    margin-top:30px;
+}
+
+.otherlogin .register{
+    position:absolute;
+    top:10px;
+    right:10px;
+    font-size:15px;
+}
+
+.types ul li{
+    list-style-type:none;
+    display:inline-block;
+    *display:inline;
+    *zoom:1;
+    width:40px;
+    height:55px;
+}
+
+#slider{
+    width:300px;
+    height:40px;
+    position:relative;
+    border-radius:2px;
+    background-color:#dae2d0;
+    overflow:hidden;
+    text-align:center;
+    user-select:none;
+    -moz-user-select:none;
+    -webkit-user-select:none;
+}
+
+#slider_bg{
+    position:absolute;
+    left:0;
+    top:0;
+    height:100%;
+    background-color:#7AC23C;
+    z-index:1;
+}
+
+#label{
+    width:46px;
+    position:absolute;
+    left:0;
+    top:0;
+    height:38px;
+    line-height:38px;
+    border:1px solid #ccc;
+    background:#fff;
+    z-index:3;
+    cursor:move;
+    color:#ff9e77;
+    font-size:16px;
+    font-weight:900;
+}
+
+#labelTip{
+    position:absolute;
+    left:0;
+    width:100%;
+    height:100%;
+    font-size:13px;
+    font-family:'Microsoft Yahei',serif;
+    color:#787878;
+    line-height:38px;
+    text-align:center;
+    z-index:2;
+}
+
+.copyright{
+    margin-top:10px;
+    text-align:center;
+}
+
+.copyright ul li{
+    list-style-type:none;
+    display:inline-block;
+    *display:inline;
+    *zoom:1;
+    border-right:1px solid #e4e4e4;
+    padding:0 20px;
+    margin:15px 0;
+}
+
+.copyright ul li:last-child{
+    border-right:0;
+}
